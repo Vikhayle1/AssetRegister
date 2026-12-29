@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block content %}
+<h1>{{ title }}</h1><p class="text-secondary">All fields are required unless marked optional.</p>
+<form method="post" id="capture-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<section class="card p-3 mb-3"><h2>Asset information</h2><div class="row g-3">
+<div class="col-md-6"><label class="form-label" for="type_id">Asset type</label><select required class="form-select" name="type_id" id="type_id"><option value="">Select a type</option>{% for t in types %}<option value="{{ t.id }}" {% if values.get('type_id')==t.id|string %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></div>
+{% for key,label in [('tag','Asset tag'),('make','Make'),('model','Model'),('serial','Serial number'),('branch','Branch'),('assigned_user','Assigned user')] %}
+<div class="col-md-6"><label for="{{ key }}" class="form-label">{{ label }}</label><input required class="form-control" name="{{ key }}" id="{{ key }}" value="{{ values.get(key,'') }}"></div>
+{% endfor %}
+<div class="col-md-6"><label for="status" class="form-label">Asset status</label><select required class="form-select" name="status" id="status"><option value="">Select status</option>{% for s in statuses %}<option {% if values.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div></div></section>
+<section class="card p-3 mb-3" id="specific-section" hidden><h2>Type-specific details</h2><div id="specific" class="row g-3"></div></section>
+<section class="card p-3 mb-3"><h2>Vendor and purchase</h2><div class="row g-3">
+<div class="col-md-6"><label for="vendor_id" class="form-label">Vendor</label><select id="vendor_id" required name="vendor_id" class="form-select"><option value="">Select vendor</option>{% for v in vendors %}<option value="{{ v.id }}" {% if values.get('vendor_id')==v.id|string %}selected{% endif %}>{{ v.name }}</option>{% endfor %}</select></div>
+{% for key,label,kind in [('purchase_date','Purchase date','date'),('price','Price excluding VAT (ZAR)','number'),('invoice','Invoice or PO number','text'),('warranty_expiry','Warranty expiry','date')] %}
+<div class="col-md-6"><label for="{{ key }}" class="form-label">{{ label }}</label><input required type="{{ kind }}" {% if kind=='number' %}min="0" step="0.01"{% endif %} class="form-control" name="{{ key }}" id="{{ key }}" value="{{ values.get(key,'') }}"></div>
+{% endfor %}</div></section>
+<button class="btn btn-primary">Submit for approval</button> <a class="btn btn-outline-secondary" href="{{ url_for('web.submissions') }}">Cancel</a>
+</form>
+<script type="application/json" id="definitions">{{ definitions|tojson }}</script>
+<script type="application/json" id="initial">{{ values|tojson }}</script>
+<script src="{{ url_for('static',filename='capture.js') }}"></script>
+{% endblock %}

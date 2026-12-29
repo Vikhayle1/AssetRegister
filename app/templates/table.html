@@ -1,0 +1,4 @@
+<div class="table-responsive card"><table class="table table-hover align-middle mb-0"><thead><tr><th>Asset tag</th><th>Type</th><th>Make / model</th><th>Branch</th><th>Assigned user</th><th>Status</th><th>Approval</th><th></th></tr></thead><tbody>
+{% for a in assets %}<tr><td class="fw-semibold">{{ a.tag }}</td><td>{{ a.asset_type.name }}</td><td>{{ a.make }} {{ a.model }}</td><td>{{ a.branch }}</td><td>{{ a.assigned_user }}</td><td>{{ a.status }}</td><td><span class="badge {{ 'text-bg-success' if a.workflow=='Approved' else ('text-bg-danger' if a.workflow=='Rejected' else 'text-bg-warning') }}">{{ a.workflow }}</span></td><td><a href="{{ url_for('web.detail',asset_id=a.id) }}">View</a></td></tr>
+{% else %}<tr><td colspan="8" class="text-center py-4 text-secondary">No assets found.</td></tr>{% endfor %}
+</tbody></table></div>

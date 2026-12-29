@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}IT Asset Register{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+</head><body>
+<header class="border-bottom bg-white"><nav class="container d-flex flex-wrap gap-3 align-items-center py-3">
+<a class="brand" href="{{ url_for('web.register') }}">IT Asset Register</a>
+{% if current_user.is_authenticated %}
+<a href="{{ url_for('web.register') }}">Register</a>
+{% if current_user.role == 'Capturer' %}
+<a href="{{ url_for('web.capture') }}">Add asset</a><a href="{{ url_for('web.submissions') }}">My submissions</a>
+{% else %}<a href="{{ url_for('web.approvals') }}">Pending my approval</a><a href="{{ url_for('web.types') }}">Asset types</a>{% endif %}
+<a href="{{ url_for('web.vendors') }}">Vendors</a>
+<div class="ms-auto d-flex align-items-center gap-2"><span class="small text-secondary">{{ current_user.username }} · {{ current_user.role }}</span>
+<form method="post" action="{{ url_for('web.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-secondary">Sign out</button></form></div>
+{% endif %}</nav></header>
+<main class="container py-4">
+{% for category,message in get_flashed_messages(with_categories=true) %}<div role="alert" class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main></body></html>

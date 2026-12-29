@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Asset types</h1><p class="text-secondary">Create a type and its fields without modifying application code.</p>
+<section class="card p-3 mb-3"><h2>Existing types</h2>{% for t in types %}<div class="border-bottom py-2"><strong>{{ t.name }}</strong><div class="small text-secondary">{{ t.fields|map(attribute='label')|join(', ') }}</div></div>{% endfor %}</section>
+<section class="card p-3"><h2>New asset type</h2><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="name" class="form-label">Type name</label><input class="form-control mb-3" id="name" name="name" required maxlength="100"><div id="fields"></div>
+<button type="button" class="btn btn-outline-secondary" id="add-field">+ Add field</button> <button class="btn btn-primary">Create type</button></form></section>
+<template id="field-template"><div class="border rounded p-3 mb-2 field"><div class="row g-2">
+<div class="col-md"><label class="form-label">Field label<input class="form-control" name="label" maxlength="80" required></label></div>
+<div class="col-md"><label class="form-label">Data type<select class="form-select" name="kind">{% for k in kinds %}<option>{{ k }}</option>{% endfor %}</select></label></div>
+<div class="col-md"><label class="form-label">Unit (optional)<input name="unit" class="form-control" maxlength="30"></label></div>
+<div class="col-md"><label class="form-label">Required<select name="required" class="form-select"><option value="yes">Yes</option><option value="no">No</option></select></label></div>
+<div class="col-md"><label class="form-label">Choice options<input name="choices" class="form-control" placeholder="A, B, C"></label></div>
+<div class="col-auto align-self-end"><button type="button" class="btn btn-sm btn-outline-danger remove">Remove</button></div></div></div></template>
+<script src="{{ url_for('static',filename='types.js') }}"></script>{% endblock %}
