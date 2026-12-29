@@ -1,58 +1,94 @@
 # IT Asset Register
 
-A small, server-rendered IT asset register for the IT Support & Development Analyst assessment. Python 3.12, Flask, SQLAlchemy, PostgreSQL 16, Alembic, Bootstrap 5, SMTP/Mailpit, pytest and Docker Compose. No SQLite.
+A small, server-rendered IT asset register for the IT Support & Development Analyst assessment. Python 3.12, Flask, SQLAlchemy, PostgreSQL 16, Alembic, Bootstrap 5, SMTP, pytest and a local Python launcher. No Docker or SQLite required.
 
-## Quick start (Docker Desktop / Docker Engine + Compose)
+## Setup on a clean Windows 10/11 machine (no Docker)
 
-1. Extract the ZIP and open a terminal in the `asset-register` folder.
-2. Copy `.env.example` to `.env` (PowerShell: `Copy-Item .env.example .env`; Linux/macOS: `cp .env.example .env`).
-3. Edit the four blank secrets. Set your own **SECRET_KEY**, **POSTGRES_PASSWORD**, **CAPTURER_PASSWORD**, **APPROVER_PASSWORD**. Use long random alphanumeric strings (the DB password is part of a connection URL). User passwords must be 8–72 bytes. For a random value, use `python -c "import secrets; print(secrets.token_hex(32))"` if Python is installed. Never commit .env.
-4. Run:
+### 1. Install the two prerequisites
 
-   ```sh
-   docker compose up --build
-   ```
+- **Python 3.12** from https://www.python.org/downloads/ (3.11+ is supported). In the installer select **Add Python to PATH**.
+- **PostgreSQL 16** from https://www.postgresql.org/download/windows/ (14+ supported). Install PostgreSQL Server and optionally pgAdmin. Remember the password you choose for the default database administrator `postgres`; leave port at 5432. Stack Builder is not needed. PostgreSQL should start as a Windows service.
 
-   The web container runs migrations and seeds users, two fictional vendors and all five types. The scheduler starts after web is healthy.
+Verify Python with `py -3.12 --version` in a new terminal. If using another supported Python version, adjust the launcher command accordingly.
 
-5. Open [Asset Register](http://localhost:8000) and [Mailpit inbox](http://localhost:8025).
+### 2. Open the project
 
-Seeded logins:
+Extract the entire ZIP, then open the inner `asset-register` folder in VS Code or File Explorer. Open a PowerShell terminal in that folder, where `requirements.txt` and `setup_local.py` are located.
+
+### 3. Create an isolated Python environment and install packages
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+There is no need to activate the virtual environment or change PowerShell execution policy.
+
+### 4. Set up PostgreSQL and initial data
+
+```powershell
+.\.venv\Scripts\python.exe setup_local.py
+```
+
+Press Enter for the standard port (5432). Enter the PostgreSQL administrator password from the installer (input is hidden). The setup script creates:
+
+- A dedicated non-superuser database role with a generated password.
+- Two PostgreSQL databases: `asset_register` and a separate `asset_register_test`.
+- A private `.env` containing the connection strings, a random Flask secret and demo account passwords.
+- Tables via Alembic migrations and initial users, vendors and asset types via the seed command.
+
+The administrator password is not stored. If `.env` already exists, the script uses that configuration and does not overwrite credentials or recreate the databases.
+
+### 5. Start the application (one command)
+
+```powershell
+.\.venv\Scripts\python.exe run_local.py
+```
+
+The launcher starts the Flask web app, reminder worker and local test SMTP inbox. No Docker, Mailpit installation or separate terminal for the scheduler is necessary. Keep the terminal open.
+
+- Asset register: http://127.0.0.1:8000
+- Local SMTP inbox: http://127.0.0.1:8025
+
+Open `.env` (never share it) for your generated passwords:
 
 | Username | Password | Role |
 | --- | --- | --- |
-| capturer | CAPTURER_PASSWORD from .env | Capturer |
-| approver | APPROVER_PASSWORD from .env | Approver |
+| capturer | CAPTURER_PASSWORD | Capturer |
+| approver | APPROVER_PASSWORD | Approver |
 
-Passwords are hashed with bcrypt and not logged or committed. Seeding is idempotent; changing the environment later does not reset an already-seeded password. To stop, Ctrl+C or `docker compose down`. To start again, `docker compose up`. **Only for a disposable demo**, `docker compose down -v` deletes the database volume.
+Passwords are hashed with bcrypt. The local inbox accepts actual SMTP messages and displays them in a browser, but does not deliver them externally. Messages are retained in memory (up to 200) until the launcher stops. All listeners are bound to the loopback interface; this is for local demonstration only.
 
-## Run automated tests
+Press Ctrl+C to stop the app, reminder worker and inbox. The PostgreSQL Windows service and saved records remain. On subsequent runs, use only step 5.
 
-With the same .env configured:
+### Run automated tests (one command)
 
-```sh
-docker compose run --rm tests
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-This starts a **separate** PostgreSQL test database. Tests truncate this test database, apply Alembic migrations, and never target the live register. GitHub Actions also runs the suite on PostgreSQL 16.
+The tests load the dedicated TEST_DATABASE_URL from .env, apply Alembic migrations and truncate **only** the test database. GitHub Actions also runs tests on PostgreSQL 16. The test database name must end in `_test`.
 
-## Optional setup without Docker
+### Linux or macOS
 
-Install Python 3.11+ and PostgreSQL 14+; create an empty PostgreSQL database and user. Set up a Python virtual environment: `python -m venv .venv`, activate it (`.venv\Scripts\Activate.ps1` on Windows; `source .venv/bin/activate` on Linux/macOS), then `pip install -r requirements.txt`. Copy .env.example to .env, set the four secrets and DATABASE_URL (for example `postgresql+psycopg://USER:PASSWORD@localhost:5432/asset`), SMTP_HOST to your SMTP server (e.g. localhost with Mailpit running), and SMTP_PORT. Then:
-
-```sh
-python -m flask --app app:create_app db upgrade
-python -m flask --app app:create_app seed
-python -m flask --app app:create_app run --port 8000
-```
-
-In a second terminal with the same activated venv and .env:
+Install Python 3.11+ and PostgreSQL 14+, start the PostgreSQL service, and ensure that the `postgres` administrator can connect over TCP with a password. From the project folder:
 
 ```sh
-python -m flask --app app:create_app reminders
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python setup_local.py
+.venv/bin/python run_local.py
 ```
 
-For tests, create another database whose name ends in `_test`, set TEST_DATABASE_URL to its URL, and run `python -m pytest -q`.
+For tests, use `.venv/bin/python -m pytest -q`.
+
+### Troubleshooting
+
+- **Connection refused:** verify PostgreSQL is running, e.g. open Windows Services and start the PostgreSQL service. Check the port.
+- **Password authentication failed:** use the postgres database-password chosen during installation, not the Windows account password.
+- **Port already in use:** stop other programs using ports 8000, 8025 or 1025; PostgreSQL uses 5432.
+- **Existing role/database but no .env:** do not delete a database containing data. Ask your administrator to supply connection strings, or restore your original .env. For a manual setup, create a dedicated PostgreSQL role with two databases (one ending in _test), copy .env.example, fill the secret and passwords and URLs, and run setup_local.py.
+- **Manual or external SMTP:** set LOCAL_MAIL=false and SMTP_HOST, SMTP_PORT and authentication/TLS fields in .env. The launcher will skip the local inbox.
 
 ## How it works
 
@@ -88,15 +124,18 @@ SMTP is not transactional with PostgreSQL. To guarantee the job does not re-send
 - One seeded user per role; additional users may be provisioned via trusted administration. The first available Approver is assigned to all submissions and APPROVER_EMAIL is their mailbox. A single role is assigned to each user.
 - All common fields are required, including assigned user (enter Unassigned if necessary). Price may be zero for donated assets. Tags and make/serial pairs are case-insensitively unique. A serial is one common field, not duplicated for laptops. Network printer IP is required when network is Yes; non-network printer IP is optional.
 - Asset types are created through the Approver page and not edited/deleted so stored metadata remains stable. Vendors are seeded master data and selected, not retyped. No approved asset edit/disposal workflow beyond the initial operational status is required.
-- Emails go to local Mailpit by default, not real recipients. For real SMTP use appropriate environment variables and TLS, replace all example email addresses and set COOKIE_SECURE=true behind HTTPS.
+- Emails go to the bundled local SMTP inbox by default, not real recipients. For real SMTP use appropriate environment variables and TLS, replace all example email addresses and set COOKIE_SECURE=true behind HTTPS.
 - The app is intended for an internal MVP: no public registration, password resets or file uploads. Improve production rate limiting, user/vendor administration, pagination, backups, reporting, structured audit events and SMTP delivery monitoring with more time.
 
 ## Demonstration (under five minutes)
 
-See [DEMO.md](DEMO.md) for a timed script and sample values. Set REMINDER_MINUTES=2 and CHECK_SECONDS=5 in .env before launching; restart/recreate services after changes with `docker compose up -d --force-recreate web scheduler`. Restore 120/60 after the demo.
+See [DEMO.md](DEMO.md) for a timed script and sample values. Set REMINDER_MINUTES=2 and CHECK_SECONDS=5 in .env before launching; stop the launcher with Ctrl+C and run `run_local.py` again. Restore 120/60 after the demo.
 
 ## Project structure
 
+- `setup_local.py` — creates local PostgreSQL databases, configuration and initial data
+- `run_local.py` — starts the web app, scheduler and SMTP test inbox
+- `app/local_mail.py` — loopback-only SMTP inbox for the demo
 - `app/models.py` — database tables and constraints
 - `app/validation.py` — common fields and dynamic validation
 - `app/web.py` — server-side routing and authorization

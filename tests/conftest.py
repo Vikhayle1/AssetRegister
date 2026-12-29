@@ -1,6 +1,9 @@
 import os
 from urllib.parse import urlsplit
 import pytest
+from dotenv import load_dotenv
+
+load_dotenv()
 from flask_migrate import upgrade
 from sqlalchemy import text
 from app import create_app

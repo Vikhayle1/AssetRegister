@@ -1,14 +1,14 @@
 # Five-minute demonstration
 
-Before recording: run the app with REMINDER_MINUTES=2 and CHECK_SECONDS=5. Open the asset register and Mailpit in two tabs. Use unique tags and serials if rerunning the demo. Use the passwords from your own .env; do not show them on screen.
+Before recording: set REMINDER_MINUTES=2 and CHECK_SECONDS=5 in .env, then restart run_local.py. Open the asset register and the local SMTP inbox in two tabs. Use unique tags and serials if rerunning the demo. Use the passwords from your own .env; do not show them on screen.
 
 | Time | Action |
 | --- | --- |
 | 0:00–0:55 | Sign in as capturer. Add a Laptop / Desktop with the sample below. Show that the fields change with type and submitting produces Pending Approval. |
 | 0:55–1:45 | Add a UPS. Enter its specific fields. Show My submissions (both pending) and the empty approved register. |
-| 1:45–2:15 | Open Mailpit: two approval-request emails, record links. Sign out and sign in as approver. Open Pending my approval. Approve laptop; show it is live. |
+| 1:45–2:15 | Open the local SMTP inbox: two approval-request emails, record links. Sign out and sign in as approver. Open Pending my approval. Approve laptop; show it is live. |
 | 2:15–3:10 | Open Asset types, add Mobile Phone with Storage (integer, GB), IMEI (text) and Operating system (text). Show that no migration/code edit is needed. Keep UPS pending until two minutes have elapsed from submission. |
-| 3:10–3:45 | Open Mailpit and show the UPS reminder; refresh UPS detail to show System / Reminder sent in history. Reject UPS with reason “Verify battery count”. |
+| 3:10–3:45 | Open the local SMTP inbox and show the UPS reminder; refresh UPS detail to show System / Reminder sent in history. Reject UPS with reason “Verify battery count”. |
 | 3:45–4:30 | Sign back in as capturer, open rejected UPS, edit battery count and resubmit; show the audit history and pending state. Open Add asset and choose Mobile Phone to show the new fields. |
 | 4:30–5:00 | Show register search/filter and explain JSONB / database server time / unique reminder periods. End recording. |
 
@@ -25,4 +25,4 @@ Explain the two statuses (workflow versus operational). Show why database constr
 
 ### Recording the video
 
-Use Windows Snipping Tool screen recording, Xbox Game Bar, OBS Studio, or your OS's screen recorder. Record the actual browser and Mailpit, with the browser maximised and a clean demo database. Save as MP4 and check duration is no more than five minutes. A written script is not a substitute for the required recording.
+Use Windows Snipping Tool screen recording, Xbox Game Bar, OBS Studio, or your OS's screen recorder. Record the actual browser and the local SMTP inbox, with the browser maximised and a clean demo database. Save as MP4 and check duration is no more than five minutes. A written script is not a substitute for the required recording.
