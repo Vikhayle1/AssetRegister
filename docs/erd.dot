@@ -1,0 +1,18 @@
+digraph ER {
+  graph [rankdir=LR, bgcolor="white", pad=.3, nodesep=.5, ranksep=.8];
+  node [shape=record, fontname="Arial", fontsize=11, style=filled, fillcolor="#eff5fb", color="#486782"];
+  edge [fontname="Arial", fontsize=10, color="#486782"];
+  users [label="{USERS|PK id\lusername UNIQUE\lpassword_hash\lrole\l}"];
+  vendors [label="{VENDORS|PK id\lname UNIQUE\lcontact_person\lphone, email\l}"];
+  types [label="{ASSET_TYPES|PK id\lname UNIQUE\lfields JSONB\l}"];
+  assets [label="{ASSETS|PK id\lFK type_id, vendor_id\lFK capturer_id, approver_id\ltag UNIQUE\lmake + serial UNIQUE\lmodel, branch, assigned_user\lstatus, purchase_date, price\linvoice, warranty_expiry\lattributes JSONB\lworkflow, submitted_at, cycle\l}"];
+  audit [label="{AUDIT|PK id\lFK asset_id\lFK user_id (nullable)\laction, detail\lcreated_at\l}"];
+  reminders [label="{REMINDERS|PK id\lFK asset_id\lcycle, period, state\lclaimed_at\lUNIQUE(asset_id, cycle, period)\l}"];
+  users -> assets [label="1 : many (capturer)"];
+  users -> assets [label="1 : many (approver)"];
+  vendors -> assets [label="1 : many"];
+  types -> assets [label="1 : many"];
+  assets -> audit [label="1 : many"];
+  users -> audit [label="0..1 : many"];
+  assets -> reminders [label="1 : many"];
+}
