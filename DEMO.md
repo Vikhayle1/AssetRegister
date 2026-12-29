@@ -22,3 +22,7 @@ Common fields (both): Branch Durban, assigned user Test User, status In use, pur
 ## Walkthrough preparation
 
 Explain the two statuses (workflow versus operational). Show why database constraints complement input validation; why row locks prevent double decisions; how a reminder's unique key avoids duplicate emails. Practice adding a new field to a *new* type and running the tests. Read the code rather than memorising the explanation. The assessment requires you to demonstrate and explain your own understanding.
+
+### Recording the video
+
+Use Windows Snipping Tool screen recording, Xbox Game Bar, OBS Studio, or your OS's screen recorder. Record the actual browser and Mailpit, with the browser maximised and a clean demo database. Save as MP4 and check duration is no more than five minutes. A written script is not a substitute for the required recording.

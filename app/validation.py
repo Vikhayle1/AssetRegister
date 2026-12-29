@@ -9,7 +9,7 @@ KINDS = ['text','integer','number','date','choice','boolean','ip']
 
 def clean_text(value, label, limit=120):
     value = (value or '').strip()
-    if not value or len(value) > limit:
+    if not value or len(value) > limit or any(ord(c) < 32 for c in value):
         raise ValueError(f'{label} is required (maximum {limit} characters).')
     return value
 
